@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .search-container {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .search-container label {
+            font-weight: bold;
+            margin-right: 10px;
+            color: #555;
+        }
+        .search-container input[type="text"] {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 70%;
+            max-width: 300px;
+            font-size: 1em;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .schedule-table th, .schedule-table td {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .schedule-table th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .schedule-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .schedule-table tbody tr:hover {
+            background-color: #f0f0f0;
+            cursor: pointer;
+        }
+        .time-slot {
+            font-weight: bold;
+            color: #2980b9;
+            width: 120px;
+        }
+        .talk-title {
+            font-size: 1.1em;
+            color: #34495e;
+            margin-bottom: 5px;
+        }
+        .speakers {
+            font-style: italic;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        .category {
+            font-size: 0.8em;
+            background-color: #ecf0f1;
+            padding: 4px 8px;
+            border-radius: 3px;
+            margin-right: 5px;
+            display: inline-block;
+            margin-top: 5px;
+            color: #2c3e50;
+        }
+        .description {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+        }
+        .lunch-break {
+            background-color: #f39c12;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .transition {
+            background-color: #bdc3c7;
+            color: #333;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #e74c3c;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Technical Talks Event Schedule</h1>
+
+        <div class="search-container">
+            <label for="categorySearch">Search by Category:</label>
+            <input type="text" id="categorySearch" placeholder="e.g., Frontend, Node.js">
+        </div>
+
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Session</th>
+                </tr>
+            </thead>
+            <tbody id="scheduleBody">
+                <!-- Schedule will be rendered here by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const talksData = [
+            {
+                title: "Introduction to WebAssembly",
+                speakers: ["Dr. Evelyn Reed"],
+                category: ["Web Development", "Performance"],
+                duration: 60,
+                description: "Explore the basics of WebAssembly and how it can bring near-native performance to web applications."
+            },
+            {
+                title: "Modern CSS Techniques",
+                speakers: ["Alex Kim"],
+                category: ["Frontend", "Design"],
+                duration: 60,
+                description: "Dive into cutting-edge CSS features like Container Queries, :has(), and more for responsive and maintainable designs."
+            },
+            {
+                title: "State Management in React with Zustand",
+                speakers: ["Maria Rodriguez"],
+                category: ["Frontend", "React", "State Management"],
+                duration: 60,
+                description: "Learn how to effectively manage application state in React using the lightweight and powerful Zustand library."
+            },
+            {
+                title: "Building Scalable Microservices with Node.js",
+                speakers: ["Dr. Jian Li", "Sarah Chen"],
+                category: ["Backend", "Node.js", "Microservices"],
+                duration: 60,
+                description: "Best practices and patterns for designing and implementing scalable microservices architectures using Node.js."
+            },
+            {
+                title: "Data Visualization with D3.js",
+                speakers: ["Carlos Velez"],
+                category: ["Frontend", "Data Science", "Visualization"],
+                duration: 60,
+                description: "An in-depth look at D3.js for creating interactive and dynamic data visualizations on the web."
+            },
+            {
+                title: "Introduction to Serverless Functions",
+                speakers: ["Emily White"],
+                category: ["Cloud", "Backend", "Serverless"],
+                duration: 60,
+                description: "Understand the concepts behind serverless computing and how to deploy your first functions on major cloud providers."
+            }
+        ];
+
+        const eventStartTime = new Date();
+        eventStartTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+        const scheduleBody = document.getElementById('scheduleBody');
+        const categorySearchInput = document.getElementById('categorySearch');
+
+        let currentTalks = []; // To store the currently displayed talks for search filtering
+
+        function formatTime(date) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function renderSchedule(filterCategory = '') {
+            scheduleBody.innerHTML = ''; // Clear existing schedule
+            let currentTime = new Date(eventStartTime);
+            let talkIndex = 0;
+            currentTalks = []; // Reset current talks for filtering
+
+            for (let i = 0; i < 6; i++) { // 6 talks
+                const talk = talksData[talkIndex];
+
+                // Check if talk matches filter
+                const matchesFilter = filterCategory === '' ||
+                                      talk.category.some(cat => cat.toLowerCase().includes(filterCategory.toLowerCase()));
+
+                if (matchesFilter) {
+                    const row = scheduleBody.insertRow();
+                    const timeCell = row.insertCell();
+                    const sessionCell = row.insertCell();
+
+                    const talkEndTime = new Date(currentTime.getTime() + talk.duration * 60 * 1000);
+
+                    timeCell.classList.add('time-slot');
+                    timeCell.textContent = `${formatTime(currentTime)} - ${formatTime(talkEndTime)}`;
+                    sessionCell.innerHTML = `
+                        <div class="talk-title">${talk.title}</div>
+                        <div class="speakers">${talk.speakers.join(' and ')}</div>
+                        <div class="description">${talk.description}</div>
+                        <div>
+                            ${talk.category.map(cat => `<span class="category">${cat}</span>`).join('')}
+                        </div>
+                    `;
+                    currentTalks.push(talk); // Add to current talks for filtering
+                }
+
+                currentTime.setTime(currentTime.getTime() + talk.duration * 60 * 1000); // Advance by talk duration
+
+                // Add 10 minute transition after each talk, except the last one
+                if (i < 5) {
+                    if (matchesFilter) { // Only show transition if previous talk was shown
+                        const transitionRow = scheduleBody.insertRow();
+                        transitionRow.classList.add('transition');
+                        const transitionTimeCell = transitionRow.insertCell();
+                        const transitionSessionCell = transitionRow.insertCell();
+                        const transitionEndTime = new Date(currentTime.getTime() + 10 * 60 * 1000);
+                        transitionTimeCell.textContent = `${formatTime(currentTime)} - ${formatTime(transitionEndTime)}`;
+                        transitionSessionCell.textContent = 'Transition';
+                    }
+                    currentTime.setTime(currentTime.getTime() + 10 * 60 * 1000); // Advance by transition duration
+                }
+
+                talkIndex++; // Move to next talk in talksData
+                if (i === 2) { // After 3rd talk, add lunch break
+                    const lunchRow = scheduleBody.insertRow();
+                    lunchRow.classList.add('lunch-break');
+                    const lunchTimeCell = lunchRow.insertCell();
+                    const lunchSessionCell = lunchRow.insertCell();
+                    const lunchEndTime = new Date(currentTime.getTime() + 60 * 60 * 1000);
+                    lunchTimeCell.textContent = `${formatTime(currentTime)} - ${formatTime(lunchEndTime)}`;
+                    lunchSessionCell.textContent = 'Lunch Break';
+                    currentTime.setTime(currentTime.getTime() + 60 * 60 * 1000); // Advance by lunch duration
+                }
+            }
+
+            if (currentTalks.length === 0 && filterCategory !== '') {
+                const noResultsRow = scheduleBody.insertRow();
+                const noResultsCell = noResultsRow.insertCell();
+                noResultsCell.colSpan = 2;
+                noResultsCell.classList.add('no-results');
+                noResultsCell.textContent = 'No talks found for this category.';
+            }
+        }
+
+        // Initial render
+        renderSchedule();
+
+        // Event listener for search input
+        categorySearchInput.addEventListener('keyup', (event) => {
+            renderSchedule(event.target.value.trim());
+        });
+    </script>
+</body>
+</html>
